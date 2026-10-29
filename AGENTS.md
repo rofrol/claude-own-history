@@ -1,4 +1,4 @@
-<!-- AGENTS.md version: 1.18.0 -->
+<!-- AGENTS.md version: 1.19.0 -->
 
 # Architecture and Maintenance Policy
 
@@ -422,6 +422,13 @@ fewest lines. Read and trace the affected code before selecting a step.
   rebases the fork, takes upstream security fixes, and reads the ledger at
   session start and at each dependency update. The fork is retired when an upstream release with the fix is
   adopted.
+- Every commit a project pins in a fork carries a tag `pin/<sha12>` in the
+  fork, pushed and verified there
+  (`git ls-remote <fork> refs/tags/pin/<sha12>` names that commit) before
+  the pin lands, so the commit stays fetchable after the fork's branches
+  are rebased. Before a force-push to a fork, every commit pinned by any
+  project that builds from it has that tag. `pin/*` tags are never moved or
+  deleted, also after the fork is retired.
 - When upstream rejects the PR, releases without the fix, or a dependency
   update conflicts with the fork, the user decides whether to keep the fork
   or replace the dependency; a rejection never licenses a local workaround.
