@@ -1,4 +1,4 @@
-<!-- AGENTS.md version: 1.15.0 -->
+<!-- AGENTS.md version: 1.16.0 -->
 
 # Architecture and Maintenance Policy
 
@@ -310,6 +310,20 @@ grants no approval: an agent's own proposal or follow-up gets there only
 through the rules that approve it. Only one session at a time changes such a
 repository and its `TODO.md`, across all its worktrees; other sessions read
 and answer. This rule creates no `TODO.md` where a repository has none.
+
+A gap the current work meets outside its item (behavior it touched or
+relied on without a test, a missing check, a bug, a stale document, an
+unfinished follow-up) is recorded, not fixed and not left only in a reply.
+The session that changes the repository adds it under "Proposed" in
+`TODO.md` (creating that section when missing; it reaches `Next, in order`
+only through the rules that approve it),
+or merges it into an entry that already covers it, saying what was seen and
+where (`file:line`, or the command and the line of output that shows it),
+and commits `TODO.md` by path with its current item or on its own. Any other
+session, and any session in a repository without `TODO.md`, names the gap
+in its reply or sends it to the session that changes the repository. This
+permits only the entry, grants no approval of the work in it, and asks for
+what the work met: no search for gaps, no style trivia.
 
 ### 6. Minimize the Number of Concepts
 
