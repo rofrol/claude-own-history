@@ -1,4 +1,4 @@
-<!-- AGENTS.md version: 1.17.0 -->
+<!-- AGENTS.md version: 1.18.0 -->
 
 # Architecture and Maintenance Policy
 
@@ -202,7 +202,15 @@ mutable state can invalidate an earlier check.
 Pass no caller-supplied input (from a person, the environment, a file or
 another program) through to another program as its arguments, except whole
 values you have validated against a rule you fixed (an allowlist, a schema,
-an existing path), each as one argument under an option name you choose.
+an existing path), each as one argument under an option name you choose or
+as one operand after `--`, where the target documents that `--` ends its
+options and takes that operand only as data in a fixed role: never as a
+command, subcommand, expression or code, nor passed on to another parser (a
+shell, `env`, `xargs`, `sudo`). A wrapper that only forwards its caller's
+arguments unchanged (`exec tool "$@"`) is exempt only if it changes no
+authority, credentials, environment or other process state, so that the
+caller could run the target directly with the same effect; a gate, a sandbox
+or a privilege change is never exempt.
 Never make pass-through safe by filtering characters, option prefixes or
 leading dashes: the target's parser accepts forms such a filter does not
 model (abbreviated options, `=` forms, bundled short options, a repeated
