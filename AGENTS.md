@@ -1,4 +1,4 @@
-<!-- AGENTS.md version: 1.16.0 -->
+<!-- AGENTS.md version: 1.17.0 -->
 
 # Architecture and Maintenance Policy
 
@@ -198,6 +198,16 @@ ambient authority from spreading through the system. Do not duplicate
 validation or add wrappers at every call when an established contract already
 provides the necessary guarantee. Revalidate when trust assumptions change or
 mutable state can invalidate an earlier check.
+
+Pass no caller-supplied input (from a person, the environment, a file or
+another program) through to another program as its arguments, except whole
+values you have validated against a rule you fixed (an allowlist, a schema,
+an existing path), each as one argument under an option name you choose.
+Never make pass-through safe by filtering characters, option prefixes or
+leading dashes: the target's parser accepts forms such a filter does not
+model (abbreviated options, `=` forms, bundled short options, a repeated
+option where the last wins), and a shell splits an unquoted value into new
+arguments.
 
 Material changes to trust or authority require approval under Human
 Responsibility. Existing I/O within its approved contract does not require
