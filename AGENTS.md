@@ -1,4 +1,4 @@
-<!-- AGENTS.md version: 1.14.0 -->
+<!-- AGENTS.md version: 1.15.0 -->
 
 # Architecture and Maintenance Policy
 
@@ -595,6 +595,18 @@ goes through a script that asserts each old string occurs exactly once,
 anchored on text; after a shell edit, check `git diff` and
 `git diff --check`, then compile or test.
 
+Move uncommitted work onto a newer default branch, or to another branch,
+by committing it first: on the branch the work belongs to (`git switch -c
+<branch>` first when that is not the current one), stage the work's own
+paths explicitly, each intent-to-add path included through `git add` (never
+a blanket `git add -A`), commit them under a provisional message, then
+rebase onto the target, resolving each conflict or aborting. Give that
+commit, still the tip, its final message with `git commit --amend`
+(`-F <file>` when unattended) before committing anything else. Never move
+work with `git stash` or `git rebase --autostash`: intent-to-add entries
+make the stash fail, and a conflicting `stash pop` leaves a half-applied
+tree with the work kept only in a stash entry, outside the branch.
+
 ## Stop and Ask
 
 Stop the affected implementation and ask for human direction when an unresolved
@@ -634,6 +646,18 @@ state checks that could not be performed and never imply that unrun checks
 passed. When treating a potentially boundary-affecting change as non-material,
 state why with reference to the actual contract, callers, reversibility, or
 failure impact; labeling it "internal" or "small" is insufficient.
+
+An anomaly met during the work that bears on its correctness or
+verification (a failure, a hang, an odd count, an unexpected log line) is
+explained before that work is called done: traced to its cause with
+evidence (the job's log and status, the system log), to the depth its
+effect on the work warrants. When the trace needs the user or stops short,
+the work is not done: record what was checked and what remains as a
+question in `TODO.md`'s "Needs a decision" where the repository keeps one,
+or ask the user, and report the work as incomplete until it is answered.
+Never leave it as an "open observation" or "cause unknown" in a reply or a
+commit message, never invent a cause to close it, and never report
+verification it affected as passing.
 
 For a non-trivial change, include this summary in the final response or
 pull-request description, omitting fields that do not apply:
