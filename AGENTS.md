@@ -1,4 +1,4 @@
-<!-- AGENTS.md version: 1.19.0 -->
+<!-- AGENTS.md version: 1.20.0 -->
 
 # Architecture and Maintenance Policy
 
@@ -308,7 +308,9 @@ the outcome, the check performed (or why none could be run) and the item's
 tag where it has one. A dropped or
 superseded item is deleted with its disposition and reason in the deleting
 commit's message, never presented as done. A partly done item stays,
-rewritten to the work that remains. Before an item is deleted, a significant
+rewritten to the work that remains. A queue change that records work done,
+a finish or partial progress, goes in the same commit as that work. Before
+an item is deleted, a significant
 durable decision it made goes to a decision record and a standing ruling or
 approval to `DECISIONS.md`, as above, and a smaller reason to the lighter
 locations; a one-off answer about the item stays only in the finishing
