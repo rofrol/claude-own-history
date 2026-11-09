@@ -1,4 +1,4 @@
-<!-- AGENTS.md version: 1.20.0 -->
+<!-- AGENTS.md version: 1.21.0 -->
 
 # Architecture and Maintenance Policy
 
@@ -292,7 +292,9 @@ Use the lightest durable location appropriate to the decision:
 The human's standing rulings, constraints and approvals that apply across
 tasks go to `DECISIONS.md` next to this file: a topical ledger, not a
 chronology, in which each entry states its date, its scope and conditions,
-and the human's words translated into English. Recording an approval never
+and what the human said, in English with its meaning kept, never quoted
+in another language, not even beside a translation. Recording an
+approval never
 broadens it; a superseded entry is replaced, naming what replaced it. Each
 decision has one home, and other places link to it.
 
@@ -321,8 +323,9 @@ outside it only for the first item of its approved work (the first item of
 `Next, in order` where the file has that section). Answering questions,
 reading, investigating and consulting are not such work; checks and edits
 that finish the first item belong to it. Before starting other work the
-human asks for, the agent adds it as the first item, in the human's words
-translated into English, or moves it there when it is listed further down,
+human asks for, the agent adds it as the first item, stating the human's
+request in English (never quoted in another language), or moves it
+there when it is listed further down,
 and commits `TODO.md` by path, with the human's reason, before the work
 begins. While an item is in progress, the requested work goes right after
 it instead and starts once that item is committed. Placing an item first
@@ -344,6 +347,12 @@ session, and any session in a repository without `TODO.md`, names the gap
 in its reply or sends it to the session that changes the repository. This
 permits only the entry, grants no approval of the work in it, and asks for
 what the work met: no search for gaps, no style trivia.
+
+When an agent finds that it broke a rule, it puts the prevention where the
+rule lives (this policy, the global agent rules, a shared hook), for every
+repository the rule covers, or, where that place's approval rules require
+it, records the prevention there as open work, before or with the local
+cleanup; an apology or a local patch never stands in for it.
 
 ### 6. Minimize the Number of Concepts
 
