@@ -13,7 +13,7 @@ function run(args, extraEnv = {}, report) {
   const fake = path.join(dir, "real");
   fs.writeFileSync(
     fake,
-    `#!/bin/sh\njq -n --arg bun "\${BUN_OPTIONS-}" '{argv: $ARGS.positional, bun: $bun}' --args -- "$@" >'${out}'\n`,
+    `#!/bin/sh\njq -n --arg bun "\${BUN_OPTIONS-}" '{argv: $ARGS.positional, bun: $bun, real: env.CLAUDE_OWN_HISTORY_REAL}' --args -- "$@" >'${out}'\n`,
     { mode: 0o755 },
   );
   const env = { ...process.env, XDG_STATE_HOME: dir, CLAUDE_OWN_HISTORY_REAL: fake, ...extraEnv };
@@ -73,7 +73,7 @@ test("a second pass through the wrapper wraps once", () => {
   const out = path.join(dir, "argv.json");
   fs.writeFileSync(
     final,
-    `#!/bin/sh\njq -n --arg bun "\${BUN_OPTIONS-}" '{argv: $ARGS.positional, bun: $bun}' --args -- "$@" >'${out}'\n`,
+    `#!/bin/sh\njq -n --arg bun "\${BUN_OPTIONS-}" '{argv: $ARGS.positional, bun: $bun, real: env.CLAUDE_OWN_HISTORY_REAL}' --args -- "$@" >'${out}'\n`,
     { mode: 0o755 },
   );
   const { argv, bun } = run([], { CLAUDE_OWN_HISTORY_REAL: picker, FINAL: final }, out);
@@ -81,4 +81,11 @@ test("a second pass through the wrapper wraps once", () => {
   expect(settingsOf(argv)).toHaveLength(1);
   expect(settingsOf(argv)[0].hooks.SessionStart).toHaveLength(1);
   expect(bun.match(/--preload/g)).toHaveLength(1);
+});
+
+test("does not pass CLAUDE_OWN_HISTORY_REAL on, filtered or not", () => {
+  expect(run([]).real).toBeNull();
+  expect(run(["-p", "hi"]).real).toBeNull();
+  expect(run(["mcp", "list"]).real).toBeNull();
+  expect(run(["--settings", "/no/such/file"]).real).toBeNull();
 });

@@ -22,7 +22,9 @@ as `mise activate`; check with `which -a claude` in a new terminal. Shells
 started before that keep running Claude untouched.
 
 The wrapper finds the next `claude` in `PATH`; set `CLAUDE_OWN_HISTORY_REAL`
-to the real binary if it finds the wrong one. The install path must not
+to the real binary if it finds the wrong one; the wrapper removes the
+variable from the environment it passes on, so a `claude` started inside a
+session goes through `PATH` again. The install path must not
 contain a space. Uninstall by removing it from `PATH`.
 
 ## How it works

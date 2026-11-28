@@ -25,6 +25,9 @@ if [ -z "$real" ]; then
   echo "claude-own-history: no other claude found in PATH; set CLAUDE_OWN_HISTORY_REAL" >&2
   exit 127
 fi
+# The name is used up here. Left in the environment, a claude started from this
+# session would skip every other `claude` in PATH (an account picker, say).
+unset CLAUDE_OWN_HISTORY_REAL
 
 # A second pass of this same process (another `claude` wrapper in PATH ran us
 # again before the real binary) is wrapped already: exec keeps the pid, which
