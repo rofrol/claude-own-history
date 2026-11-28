@@ -26,9 +26,15 @@ if [ -z "$real" ]; then
   exit 127
 fi
 
+# A second pass of this same process (another `claude` wrapper in PATH ran us
+# again before the real binary) is wrapped already: exec keeps the pid, which
+# names the mailbox.
+case ${CLAUDE_OWN_HISTORY_MAILBOX-} in
+  */"$$"-*.events) exec "$real" "$@" ;;
+esac
+
 # Only an interactive session has an Up arrow. Print mode, subcommands,
-# --help/--version and pipes run Claude untouched. A caller's own --settings
-# is left alone too, since a second --settings flag might replace it.
+# --help/--version and pipes run Claude untouched.
 interactive=1
 [ -t 0 ] && [ -t 1 ] || interactive=0
 case ${1-} in
@@ -37,7 +43,8 @@ case ${1-} in
 esac
 for arg in "$@"; do
   case $arg in
-    -p | --print | --print=* | -h | --help | -v | --version | --settings | --settings=*) interactive=0 ;;
+    --) break ;;
+    -p | --print | --print=* | -h | --help | -v | --version) interactive=0 ;;
   esac
 done
 if [ "$interactive" = 0 ]; then
@@ -84,6 +91,63 @@ esac
 
 CLAUDE_OWN_HISTORY_BUN_OPTIONS=${BUN_OPTIONS:-}
 CLAUDE_OWN_HISTORY_MAILBOX=$mailbox
+
+# A caller's own --settings (JSON or a file; the last one counts) gets the hook
+# added to it, so Claude receives one --settings flag with both.
+caller=
+given=0
+take=0
+for arg in "$@"; do
+  if [ "$take" = 1 ]; then
+    caller=$arg
+    take=0
+    continue
+  fi
+  case $arg in
+    --) break ;;
+    --settings) take=1 given=1 ;;
+    --settings=*) caller=${arg#--settings=} given=1 ;;
+  esac
+done
+if [ "$given" = 1 ]; then
+  add='if type == "object" then .hooks.SessionStart = ((.hooks.SessionStart // []) + $ours.hooks.SessionStart) else error("not an object") end'
+  case $caller in
+    "{"*) merged=$(printf '%s' "$caller" | jq -c --argjson ours "$settings" "$add") || merged= ;;
+    ?*) merged=$(jq -c --argjson ours "$settings" "$add" <"$caller") || merged= ;;
+    *) merged= ;;
+  esac
+  if [ -z "$merged" ] || [ "$take" = 1 ]; then
+    echo "claude-own-history: cannot merge --settings; history is not filtered" >&2
+    rm -f "$mailbox"
+    exec "$real" "$@"
+  fi
+  settings=$merged
+  # Drop the caller's --settings flags, keeping every other argument.
+  count=$#
+  take=0
+  rest=0
+  while [ "$count" -gt 0 ]; do
+    arg=$1
+    shift
+    count=$((count - 1))
+    if [ "$rest" = 0 ]; then
+      if [ "$take" = 1 ]; then
+        take=0
+        continue
+      fi
+      case $arg in
+        --) rest=1 ;;
+        --settings)
+          take=1
+          continue
+          ;;
+        --settings=*) continue ;;
+      esac
+    fi
+    set -- "$@" "$arg"
+  done
+fi
+
 BUN_OPTIONS="${BUN_OPTIONS:+$BUN_OPTIONS }--preload $root/lib/preload.js"
 export CLAUDE_OWN_HISTORY_BUN_OPTIONS CLAUDE_OWN_HISTORY_MAILBOX BUN_OPTIONS
 exec "$real" --settings "$settings" "$@"

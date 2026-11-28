@@ -67,3 +67,13 @@ describe("isUpArrowRead", () => {
     expect(core.isUpArrowRead(undefined)).toBe(false);
   });
 });
+
+test("read-only open flags, as strings or numbers", () => {
+  const c = require("fs").constants;
+  for (const flags of [undefined, "r", c.O_RDONLY, c.O_RDONLY | c.O_NONBLOCK | c.O_NOCTTY]) {
+    expect(core.isReadOnly(flags, c)).toBe(true);
+  }
+  for (const flags of ["a", "w", "r+", c.O_WRONLY, c.O_RDWR, c.O_RDONLY | c.O_CREAT, c.O_APPEND]) {
+    expect(core.isReadOnly(flags, c)).toBe(false);
+  }
+});

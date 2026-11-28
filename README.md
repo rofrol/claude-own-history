@@ -45,8 +45,12 @@ contain a space. Uninstall by removing it from `PATH`.
   and a nested `claude` do not inherit it.
 
 When the wrapper sees print mode (`-p`), a subcommand (`mcp`, `update`, ...),
-`--help`, `--version`, your own `--settings`, or no terminal, it runs Claude
-untouched.
+`--help`, `--version` or no terminal, it runs Claude untouched.
+
+Your own `--settings` (JSON or a file) is merged with the wrapper's hook into
+one flag with `jq`; if that fails, the wrapper says so and runs Claude
+untouched. Running the wrapper twice in one process (a second `claude` script
+in `PATH` that calls it again) wraps once.
 
 ## Failure behaviour
 
@@ -78,7 +82,7 @@ Known limits: two terminals resuming the same session id share its history.
 bun test
 ```
 
-Live check (last done with Claude Code 2.1.291): in an empty directory, run
+Live check (last done with Claude Code 2.1.332): in an empty directory, run
 two sessions through the wrapper with one prompt each, then `claude
 --continue`; Up shows only the continued session's prompt, while a plain
 `claude` there shows both.
